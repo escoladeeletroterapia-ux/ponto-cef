@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Comprovante de Ponto · CEF/UFBA</title>
+<style>
+  :root { --petroleo: #0F4C5C; --azul: #1B7A93; --texto: #16333F; --cinza: #5d7079; --linha: #dfe7ea;
+    --ok: #1b7f3b; --ok-bg: #e6f4ea; --am: #8a6100; --am-bg: #fff4cc; --ve: #b42318; --ve-bg: #fde8e7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--texto); font-family: "Poppins", "Century Gothic", "Segoe UI", system-ui, sans-serif; }
+  .onda { position: fixed; left: 0; top: 0; width: 56px; height: 100vh; height: 100dvh; z-index: 0; }
+  main { position: relative; z-index: 1; margin-left: 56px; padding: 22px 18px 40px; max-width: 640px; }
+  .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; line-height: 1.15; }
+  .sub { color: var(--azul); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
+  .logo { display: flex; gap: 3px; flex: none; }
+  .logo span { width: 26px; height: 32px; border: 1.5px solid var(--texto); border-radius: 6px; display: grid; place-items: center; font: 700 20px "Segoe UI", Arial, sans-serif; color: #000; }
+  hr { border: 0; border-top: 3px solid var(--petroleo); margin: 16px 0; }
+  .selo { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; font-weight: 700; }
+  .selo.ok { background: var(--ok-bg); color: var(--ok); } .selo.no { background: var(--ve-bg); color: var(--ve); } .selo.wait { background: #eef3f5; color: var(--cinza); }
+  .selo b { display: block; font-size: 16px; text-transform: uppercase; letter-spacing: .5px; } .selo small { font-weight: 500; font-size: 13px; }
+  .selo i { font-style: normal; font-size: 30px; }
+  #img { width: 100%; border: 1px solid var(--linha); border-radius: 12px; margin-top: 16px; display: block; }
+  .acoes { display: grid; gap: 10px; margin-top: 16px; }
+  button, .btn { font: 700 17px inherit; font-family: inherit; border: 0; border-radius: 14px; padding: 16px; cursor: pointer; text-align: center; text-decoration: none; }
+  .zap { background: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .sec { background: #eef3f5; color: var(--texto); }
+  .nota { font-size: 13px; color: var(--cinza); line-height: 1.55; margin-top: 18px; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<svg class="onda" viewBox="0 0 200 1000" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#0F4C5C" d="M0 0H130C112 260 152 470 104 660C78 780 86 900 104 1000H0Z"/>
+  <path fill="#1B7A93" d="M148 170C176 380 180 530 138 690C116 790 122 900 140 1000H170C150 900 146 790 166 700C204 540 194 380 148 170Z"/>
+</svg>
+<main>
+  <div class="topo">
+    <div><h1>Comprovante<br>de ponto</h1><div class="sub">Clínica Escola de Fisioterapia · UFBA</div></div>
+    <div class="logo" aria-label="CEF"><span>C</span><span>E</span><span>F</span></div>
+  </div>
+  <hr>
+  <div id="selo" class="selo wait"><i>…</i><div><b>Verificando assinatura</b><small>aguarde</small></div></div>
+  <img id="img" class="oculto" alt="Imagem do comprovante de ponto">
+  <div id="acoes" class="acoes oculto">
+    <button id="btZap" class="zap"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm-3.3 5.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.2.3 0 .6.5.8 1.1 1.5 1.9 2 .3.2.5.2.7 0l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.2-.8 1.6-.6.4-1.4.6-2.6.2-1.9-.7-3.7-2.4-4.5-4-.6-1.2-.5-2.3-.2-2.9z"/></svg>Enviar imagem pelo WhatsApp</button>
+    <a id="btBaixar" class="btn sec" download>Baixar imagem</a>
+  </div>
+  <p class="nota" id="nota">Este comprovante é emitido pelo ponto eletrônico da Clínica Escola de Fisioterapia da UFBA e assinado digitalmente no momento do registro. Qualquer alteração nos dados invalida a assinatura. A coordenação confere o código no sistema.</p>
+</main>
+<canvas id="cv" width="1080" height="1500" class="oculto"></canvas>
+<script>
+'use strict';
+const CHAVE_PUBLICA = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoKByaabIC7/cTFHRXsrH4RmAZTxjkH6TIkvcareSOd4utyOM2b8fh+aqK6jNOgwvGY5u34Akry45Emc5l43Oxw==';
+const $ = s => document.querySelector(s);
+const b64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const ST = { v: ['No horário', '#1b7f3b', '#e6f4ea'], a: ['', '#8a6100', '#fff4cc'], r: ['Liberado pelo professor', '#b42318', '#fde8e7'], l: ['Encerrado pelo supervisor', '#0F4C5C', '#e3eef1'] };
+const br = d => d.split('-').reverse().join('/');
+
+function selo(tipo, titulo, texto, icone) { $('#selo').className = 'selo ' + tipo; $('#selo').innerHTML = `<i>${icone}</i><div><b>${titulo}</b><small>${texto}</small></div>`; }
+
+async function verificar() {
+  const h = location.hash.slice(1);
+  if (!h) return selo('wait', 'Página de verificação', 'Abra esta página pelo QR Code exibido no ponto da CEF.', 'ℹ');
+  const [p, s] = h.split('.');
+  try {
+    const dados = b64(p), sig = b64(s);
+    const chave = await crypto.subtle.importKey('spki', b64(CHAVE_PUBLICA), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, chave, sig, dados);
+    if (!ok) return selo('no', 'Assinatura inválida', 'Este comprovante foi alterado ou não foi emitido pelo ponto da CEF.', '✖');
+    const c = JSON.parse(new TextDecoder().decode(dados));
+    selo('ok', 'Assinatura digital válida', `Emitido pelo ponto CEF/UFBA em ${br(c.e.slice(0, 10))} às ${c.e.slice(11)}`, '✔');
+    await gerarImagem(c);
+  } catch (e) { selo('no', 'Comprovante ilegível', 'O link está incompleto ou foi modificado.', '✖'); }
+}
+
+function onda(g, h) {
+  g.save(); g.scale(1, h / 1000);
+  g.fillStyle = '#0F4C5C'; g.fill(new Path2D('M0 0H130C112 260 152 470 104 660C78 780 86 900 104 1000H0Z'));
+  g.fillStyle = '#1B7A93'; g.fill(new Path2D('M148 170C176 380 180 530 138 690C116 790 122 900 140 1000H170C150 900 146 790 166 700C204 540 194 380 148 170Z'));
+  g.restore();
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function quebra(g, t, x, y, larg, alt) { let l = ''; for (const p of t.split(' ')) { const n = l ? l + ' ' + p : p; if (g.measureText(n).width > larg && l) { g.fillText(l, x, y); l = p; y += alt; } else l = n; } g.fillText(l, x, y); return y; }
+
+async function gerarImagem(c) {
+  try { await document.fonts.load('700 40px Poppins'); } catch {}
+  const F = '"Poppins","Century Gothic","Segoe UI",Arial,sans-serif';
+  const cv = $('#cv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, X = 250, LW = W - X - 70;
+  g.clearRect(0, 0, W, H); // fundo transparente: a onda é desenhada no tamanho final, no fim
+  // logo CEF
+  ['C', 'E', 'F'].forEach((l, i) => { const x = W - 70 - 3 * 64 + i * 64; g.strokeStyle = '#16333F'; g.lineWidth = 3; rr(g, x, 60, 58, 72, 12); g.stroke(); g.fillStyle = '#000'; g.font = '700 46px "Segoe UI",Arial,sans-serif'; g.textAlign = 'center'; g.fillText(l, x + 29, 113); });
+  g.textAlign = 'left'; g.fillStyle = '#16333F'; g.font = `800 54px ${F}`; g.fillText('COMPROVANTE', X, 105); g.fillText('DE PONTO', X, 165);
+  g.fillStyle = '#1B7A93'; g.font = `600 22px ${F}`; g.fillText('CLÍNICA ESCOLA DE FISIOTERAPIA · UFBA', X, 212);
+  g.fillStyle = '#0F4C5C'; g.fillRect(X, 245, LW, 5);
+  // selo
+  g.fillStyle = '#e6f4ea'; rr(g, X, 280, LW, 92, 18); g.fill();
+  g.fillStyle = '#1b7f3b'; g.font = `800 30px ${F}`; g.fillText('✔  ASSINATURA DIGITAL VÁLIDA', X + 28, 322);
+  g.font = `500 21px ${F}`; g.fillText(`Emitido pelo ponto CEF/UFBA em ${br(c.e.slice(0, 10))} às ${c.e.slice(11)}`, X + 28, 354);
+  // aluno
+  g.fillStyle = '#16333F'; g.font = `800 46px ${F}`; let y = quebra(g, c.n.toUpperCase(), X, 450, LW, 54);
+  g.fillStyle = '#5d7079'; g.font = `500 26px ${F}`;
+  g.fillText(`Matrícula ${c.m}   ·   Semestre ${c.s}`, X, y + 48);
+  g.fillText(`Data: ${br(c.d)}`, X, y + 86);
+  y += 130;
+  // registros
+  for (const r of c.r) {
+    const st = ST[r[3]] || ST.v, ent = r[0] === 'E';
+    const desc = r[3] === 'a' ? (ent ? `Atraso de ${r[4]} min` : `Saída ${r[4]} min antes`) : r[3] === 'r' ? `Liberado pelo professor · ${r[5] === 'd' ? 'deferido' : 'indeferido'}` : st[0];
+    const alt = r[6] ? 132 : 104;
+    g.fillStyle = st[2]; rr(g, X, y, LW, alt, 18); g.fill();
+    g.fillStyle = st[1]; g.font = `800 34px ${F}`; g.fillText(`${ent ? 'ENTRADA' : 'SAÍDA'}  ${r[2]}`, X + 28, y + 50);
+    g.font = `600 24px ${F}`; g.fillText(`${r[1] === 'M' ? 'Manhã' : 'Tarde'} · ${desc}`, X + 28, y + 86);
+    if (r[6]) { g.font = `500 21px ${F}`; g.fillText(`Prof.: ${r[6]}`, X + 28, y + 118); }
+    y += alt + 16;
+  }
+  // semestre
+  y += 18; g.fillStyle = '#1B7A93'; g.font = `700 22px ${F}`; g.fillText('SITUAÇÃO NO SEMESTRE', X, y); y += 18;
+  const t = c.t, kp = [[`${t[0]}/${t[1]}`, 'turnos'], [`${t[2]} h`, `de ${t[3]} h`], [`${t[4]} min`, 'em amarelo'], [String(t[5]), 'reposições']];
+  const bw = (LW - 3 * 14) / 4;
+  kp.forEach((k, i) => { const x = X + i * (bw + 14); g.fillStyle = '#eef3f5'; rr(g, x, y, bw, 110, 16); g.fill(); g.fillStyle = '#16333F'; g.font = `800 34px ${F}`; g.fillText(k[0], x + 18, y + 54); g.fillStyle = '#5d7079'; g.font = `500 20px ${F}`; g.fillText(k[1], x + 18, y + 88); });
+  y += 160;
+  // rodapé
+  g.fillStyle = '#0F4C5C'; g.fillRect(X, y, LW, 3); y += 52;
+  g.fillStyle = '#16333F'; g.font = `700 30px Consolas, "Courier New", monospace`; g.fillText(`Código ${c.c}`, X, y);
+  g.fillStyle = '#5d7079'; g.font = `500 20px ${F}`; y = quebra(g, `Verificável em ${location.host}${location.pathname} — qualquer alteração invalida a assinatura digital.`, X, y + 40, LW, 28);
+  const fim = Math.min(H, y + 60);
+  const out = document.createElement('canvas'); out.width = W; out.height = fim;
+  const g2 = out.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, W, fim); onda(g2, fim); g2.drawImage(cv, 0, 0);
+  const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+  const url = URL.createObjectURL(blob), nome = `comprovante_${c.m}_${c.d}.png`;
+  $('#img').src = url; $('#img').classList.remove('oculto'); $('#acoes').classList.remove('oculto');
+  $('#btBaixar').href = url; $('#btBaixar').download = nome;
+  const texto = `Comprovante de ponto CEF/UFBA – ${c.n} (${c.m}), ${br(c.d)}. Código ${c.c}. Verificar: ${location.href}`;
+  $('#btZap').onclick = async () => {
+    const arq = new File([blob], nome, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq], text: texto }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    location.href = 'https://wa.me/?text=' + encodeURIComponent(texto); // aparelho sem compartilhamento de arquivo: envia o link verificável
+  };
+}
+verificar();
+</script>
+</body>
+</html>
